@@ -593,6 +593,36 @@ kbd {
   outline: none;
 }
 
+/* ---- Selector de skin ---- */
+#skin-select {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--kbd-bg);
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  border-radius: 0;
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 0 8px var(--glow-cyan);
+}
+
+#skin-select:focus-visible {
+  outline: 1px solid var(--magenta);
+}
+
+/* ---- Skin Neon: tablero negro con brillo fuerte ---- */
+:root[data-skin="neon"] #board {
+  background: #000;
+  box-shadow: 0 0 28px var(--glow-cyan), 0 0 60px var(--glow-magenta), inset 0 0 24px var(--bg-magenta);
+}
+
 @media (max-height: 760px) {
   :root { --board-h: min(600px, calc(100dvh - 130px)); }
   .wrapper { gap: 8px; padding: 8px; }

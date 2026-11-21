@@ -25,7 +25,8 @@ Key design points that span multiple functions:
 - **Rotation**: `tryRotate()` rotates the matrix and tries horizontal kicks `[0, -1, 1, -2, 2]`; if none fits, the rotation is discarded.
 - **Game loop**: `requestAnimationFrame(loop)` accumulates `dt` into `dropAccum` and advances gravity when it passes `dropInterval`; `draw()` runs every frame and redraws everything from state (no dirty tracking). Keyboard input is handled in a single `keydown` listener that mutates state directly and then calls `updateHUD()`.
 - **Pause/restart**: `togglePause()` cancels/restarts the rAF loop; `init()` resets all state and is also the restart button's handler. `endGame()` cancels the loop and shows the overlay.
-- **Scoring and speed**: `clearLines()` awards `LINE_SCORES[n] × level` (using the level before the update), then recomputes `level = floor(lines/10)+1` and `dropInterval = max(100, 1000 − (level−1)×90)`. Hard drop adds 2 points per row, soft drop 1 point per row.
+- **Scoring and speed**: `clearLines()` awards `LINE_SCORES[n] × level` (using the level before the update), then recomputes `level = startLevel + floor(lines/10)` and `dropInterval = speedFor(level)` (`max(100, 1000 − (level−1)×90)`). Hard drop adds 2 points per row, soft drop 1 point per row.
+- **Pause menu**: `togglePause()` shows the overlay with one of three views (`showView('pause' | 'controls' | 'gameover')`). `P` and `Escape` toggle pause. `startLevel` (1–10, chosen in the pause menu) is the level each new game starts at; `init()` reads it. While paused, or for 250 ms after resuming (`inputLockUntil`), keydown input is ignored.
 
 ## Coupling to keep in mind
 

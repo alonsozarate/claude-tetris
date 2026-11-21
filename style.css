@@ -287,8 +287,9 @@ kbd {
   text-shadow: 0 0 calc(6px * var(--glow)) var(--cyan);
 }
 
-#restart-btn {
-  margin-top: 8px;
+.overlay-btn {
+  min-width: 220px;
+  margin-top: 4px;
   background: var(--btn-bg);
   color: var(--btn-text);
   border: none;
@@ -305,10 +306,85 @@ kbd {
   transition: background 0.15s, box-shadow 0.15s;
 }
 
-#restart-btn:hover {
+.overlay-btn:hover,
+.overlay-btn:focus-visible {
   background: var(--cyan);
   color: #fff;
+  outline: none;
   box-shadow: 0 0 18px var(--glow-cyan);
+}
+
+.overlay-btn.secondary {
+  background: var(--kbd-bg);
+  color: var(--cyan);
+  box-shadow: 0 0 8px var(--glow-cyan);
+}
+
+.overlay-btn.secondary:hover,
+.overlay-btn.secondary:focus-visible {
+  background: var(--cyan);
+  color: var(--kbd-bg);
+}
+
+/* ---- Menú de pausa / controles dentro del overlay ---- */
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu.hidden,
+#gameover-actions.hidden {
+  display: none;
+}
+
+.level-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--magenta);
+  font-weight: 700;
+}
+
+#start-level {
+  background: var(--kbd-bg);
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  border-radius: 0;
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu-hint {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+
+.key-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.key-list li {
+  font-size: 12px;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 /* ---- Toggle de tema ---- */

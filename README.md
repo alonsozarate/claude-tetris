@@ -99,6 +99,18 @@ Las scanlines y el glitch del título se mantienen en ambos temas. El tema se gu
 
 ---
 
+## Tabla de récords
+
+Los récords se guardan en el navegador (`localStorage`, claves `tetris-records` y `tetris-stats`):
+
+- **Top 5** de puntuaciones con el nombre del jugador. Si la puntuación de una partida entra en el top, al terminar aparece un campo para escribir el nombre (máx. 12 caracteres; por defecto `JUGADOR`) y la nueva entrada se resalta en la tabla.
+- La tabla aparece en la **pantalla de inicio** y en el overlay de **GAME OVER**.
+- **Mejor combo**: la mayor cantidad de piezas consecutivas que limpiaron líneas en una partida.
+- **Líneas máx.**: la mayor cantidad de líneas conseguidas en una sola partida.
+- **Borrar récords** elimina el top 5 y las estadísticas.
+
+---
+
 ## Cómo funciona
 
 El juego se compone de tres archivos que cooperan:

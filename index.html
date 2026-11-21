@@ -58,11 +58,49 @@
         </div>
       </aside>
 
+      <div id="start-overlay" class="overlay">
+        <div class="overlay-box show-records">
+          <p class="start-title">RÉCORDS</p>
+          <section class="records-section">
+            <table class="records-table">
+              <thead>
+                <tr><th>#</th><th>NOMBRE</th><th>PUNTOS</th><th>LÍNEAS</th><th>COMBO</th></tr>
+              </thead>
+              <tbody class="records-body"></tbody>
+            </table>
+            <p class="records-stats">MEJOR COMBO<b class="stat-combo">0</b>· LÍNEAS MÁX<b class="stat-lines">0</b></p>
+            <button type="button" class="ghost-btn reset-records-btn">Borrar récords</button>
+          </section>
+          <div class="overlay-actions">
+            <button id="start-btn" type="button">Jugar</button>
+          </div>
+        </div>
+      </div>
+
       <div id="overlay" class="overlay hidden">
         <div class="overlay-box">
           <p id="overlay-title">GAME OVER</p>
           <p id="overlay-score"></p>
-          <button id="restart-btn">Reiniciar</button>
+          <form id="entry-form" class="entry-form hidden" autocomplete="off">
+            <p class="entry-msg">¡ENTRA EN EL TOP 5!</p>
+            <div class="entry-row">
+              <input id="player-name" type="text" maxlength="12" placeholder="Tu nombre" spellcheck="false" />
+              <button id="save-btn" type="submit">Guardar</button>
+            </div>
+          </form>
+          <section class="records-section">
+            <table class="records-table">
+              <thead>
+                <tr><th>#</th><th>NOMBRE</th><th>PUNTOS</th><th>LÍNEAS</th><th>COMBO</th></tr>
+              </thead>
+              <tbody class="records-body"></tbody>
+            </table>
+            <p class="records-stats">MEJOR COMBO<b class="stat-combo">0</b>· LÍNEAS MÁX<b class="stat-lines">0</b></p>
+            <button type="button" class="ghost-btn reset-records-btn">Borrar récords</button>
+          </section>
+          <div class="overlay-actions">
+            <button id="restart-btn">Reiniciar</button>
+          </div>
         </div>
       </div>
     </div>

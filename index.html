@@ -13,6 +13,10 @@
         t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       }
       document.documentElement.dataset.theme = t;
+      // skin de bloques guardado (game.js lo valida y aplica)
+      var s = null;
+      try { s = localStorage.getItem('skin'); } catch (e) {}
+      document.documentElement.dataset.skin = s || 'retro';
     })();
   </script>
   <link rel="stylesheet" href="style.css" />
@@ -20,6 +24,12 @@
 <body>
   <div class="wrapper">
     <button id="theme-toggle" type="button" aria-pressed="false">Modo claro</button>
+    <select id="skin-select" aria-label="Skin de bloques">
+      <option value="retro">Retro</option>
+      <option value="neon">Neon</option>
+      <option value="pastel">Pastel</option>
+      <option value="pixel">Pixel art</option>
+    </select>
     <header class="title-block">
       <h1 class="title" data-text="TETRIS">TETRIS</h1>
       <p class="subtitle">// NIGHT CITY EDITION</p>

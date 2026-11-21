@@ -54,12 +54,53 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeBtn = document.getElementById('theme-toggle');
+const skinSelect = document.getElementById('skin-select');
 
 let gridColor, blockCore, blockBlur;
+let skin; // skin activo (ver SKINS)
+
+// Paleta pastel (índices 1 = I … 7 = L, igual que COLOR_SETS)
+const PASTEL_PALETTE = [
+  null,
+  '#a8e6ff', // I
+  '#fff3a3', // O
+  '#d7b8ff', // T
+  '#b5f5d0', // S
+  '#ffb3c7', // Z
+  '#b3c8ff', // J
+  '#ffd1a3', // L
+];
+
+// Cada skin aporta una paleta (null = usar la del tema claro/oscuro) y su función de dibujo.
+// draw(ctx, px, py, s, color, ghost): px/py es la esquina y s el lado útil del bloque.
+const SKINS = {
+  retro:  { label: 'Retro',     palette: null,            draw: drawRetro },
+  neon:   { label: 'Neon',      palette: COLOR_SETS.dark, draw: drawNeon },
+  pastel: { label: 'Pastel',    palette: PASTEL_PALETTE,  draw: drawPastel },
+  pixel:  { label: 'Pixel art', palette: null,            draw: drawPixel },
+};
+
+function refreshPalette() {
+  const isLight = document.documentElement.dataset.theme === 'light';
+  COLORS = skin.palette || COLOR_SETS[isLight ? 'light' : 'dark'];
+}
+
+function applySkin(name, save) {
+  if (!SKINS[name]) name = 'retro';
+  skin = SKINS[name];
+  document.documentElement.dataset.skin = name;
+  skinSelect.value = name;
+  refreshPalette();
+  if (save) {
+    try { localStorage.setItem('skin', name); } catch (e) {}
+  }
+  // repintar aunque el juego esté en pausa o terminado
+  if (current) { draw(); drawNext(); }
+}
 
 function applyTheme(theme, save) {
   document.documentElement.dataset.theme = theme;
-  COLORS = COLOR_SETS[theme];
+  refreshPalette();
   const css = getComputedStyle(document.documentElement);
   gridColor = css.getPropertyValue('--grid').trim();
   blockCore = css.getPropertyValue('--block-core').trim();
@@ -190,21 +231,79 @@ function updateHUD() {
   levelEl.textContent = level;
 }
 
+// ---- Funciones de dibujo por skin ----
+
+// Retro: bloque plano con núcleo oscuro y brillo superior (estilo original)
+function drawRetro(c, px, py, s, color, ghost) {
+  c.shadowColor = color;
+  c.shadowBlur = ghost ? 0 : blockBlur;
+  c.fillStyle = color;
+  c.fillRect(px, py, s, s);
+  c.shadowBlur = 0;
+  // núcleo oscuro con borde neón
+  c.fillStyle = blockCore;
+  c.fillRect(px + 4, py + 4, s - 8, s - 8);
+  c.fillStyle = 'rgba(255,255,255,0.35)';
+  c.fillRect(px, py, s, 2);
+}
+
+// Neon: contorno de tubo con fuerte brillo (shadowBlur) sobre fondo negro
+function drawNeon(c, px, py, s, color, ghost) {
+  c.shadowColor = color;
+  c.shadowBlur = ghost ? 0 : 14;
+  c.strokeStyle = color;
+  c.lineWidth = 2;
+  c.strokeRect(px + 2, py + 2, s - 4, s - 4);
+  c.shadowBlur = 0;
+  // destello blanco-caliente en el centro del tubo
+  c.fillStyle = 'rgba(255,255,255,0.7)';
+  c.fillRect(px + s / 2 - 2, py + s / 2 - 2, 4, 4);
+}
+
+// Pastel: colores suaves con esquinas redondeadas y un reflejo interior
+function drawPastel(c, px, py, s, color) {
+  const r = s * 0.22;
+  roundRectPath(c, px, py, s, s, r);
+  c.fillStyle = color;
+  c.fill();
+  roundRectPath(c, px + 3, py + 3, s - 6, s - 6, r * 0.7);
+  c.fillStyle = 'rgba(255,255,255,0.35)';
+  c.fill();
+}
+
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+// Pixel art: textura de tablero 4×4 de píxeles y bisel de luz/sombra
+function drawPixel(c, px, py, s, color) {
+  const p = s / 4;
+  c.fillStyle = color;
+  c.fillRect(px, py, s, s);
+  c.fillStyle = 'rgba(0,0,0,0.18)';
+  for (let i = 0; i < 4; i++)
+    for (let j = 0; j < 4; j++)
+      if ((i + j) % 2) c.fillRect(px + i * p, py + j * p, p, p);
+  // bisel: luz arriba-izquierda, sombra abajo-derecha
+  c.fillStyle = 'rgba(255,255,255,0.45)';
+  c.fillRect(px, py, s, p / 2);
+  c.fillRect(px, py, p / 2, s);
+  c.fillStyle = 'rgba(0,0,0,0.35)';
+  c.fillRect(px, py + s - p / 2, s, p / 2);
+  c.fillRect(px + s - p / 2, py, p / 2, s);
+}
+
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
   const px = x * size + 1, py = y * size + 1, s = size - 2;
   context.globalAlpha = alpha ?? 1;
-  context.shadowColor = color;
-  context.shadowBlur = alpha ? 0 : blockBlur;
-  context.fillStyle = color;
-  context.fillRect(px, py, s, s);
-  context.shadowBlur = 0;
-  // núcleo oscuro con borde neón
-  context.fillStyle = blockCore;
-  context.fillRect(px + 4, py + 4, s - 8, s - 8);
-  context.fillStyle = 'rgba(255,255,255,0.35)';
-  context.fillRect(px, py, s, 2);
+  skin.draw(context, px, py, s, COLORS[colorIndex], alpha !== undefined);
   context.globalAlpha = 1;
 }
 
@@ -316,6 +415,7 @@ function init() {
 
 document.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.target === skinSelect) return; // flechas/Espacio no deben mover la pieza mientras se elige skin
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -346,5 +446,14 @@ themeBtn.addEventListener('click', () => {
   themeBtn.blur(); // evita que Espacio sobre el botón dispare hardDrop
 });
 
+skinSelect.addEventListener('change', e => {
+  applySkin(e.target.value, true);
+  skinSelect.blur();
+});
+
+// skin antes que tema: applyTheme → refreshPalette necesita `skin` ya definido
+let savedSkin = 'retro';
+try { savedSkin = localStorage.getItem('skin') || 'retro'; } catch (e) {}
+applySkin(savedSkin, false);
 applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', false);
 init();
